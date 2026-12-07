@@ -74,6 +74,13 @@ tools/shots.sh gabbro      # five screenshots per platform, unframed, exact disp
 python3 tools/banner.py    # 720 × 320 banner per platform
 ```
 
+## Preview image in the Pebble app
+
+For sideloaded installs the Pebble app shows the image that `pebble.images.screenshot`
+in `package.json` points to. The SDK copies the field into `appinfo.json`.
+The app only accepts http(s) URLs, so the field points to a screenshot in this
+repository. Store installs show the listing screenshots instead.
+
 ## Licences
 
 Noto Serif is licensed under the SIL Open Font License 1.1, see

@@ -203,6 +203,9 @@
           ]
         }
       ]
+    },
+    "images": {
+      "screenshot": "https://raw.githubusercontent.com/mKenfenheuer/pebble-textwatch/main/store/screenshots/gabbro_1.png"
     }
   }
 }
