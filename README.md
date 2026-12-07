@@ -96,5 +96,8 @@ repository. Store installs show the listing screenshots instead.
 
 ## Licences
 
+The code of this watch face is licensed under the MIT License, see [`LICENSE`](LICENSE).
+
 Noto Serif is licensed under the SIL Open Font License 1.1, see
-[`resources/fonts/OFL.txt`](resources/fonts/OFL.txt).
+[`resources/fonts/OFL.txt`](resources/fonts/OFL.txt). The OFL applies to the font
+files only, not to the rest of the repository.

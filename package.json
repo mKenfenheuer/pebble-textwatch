@@ -1,6 +1,7 @@
 {
   "name": "textwatch",
   "author": "Maximilian Kenfenheuer",
+  "license": "MIT",
   "version": "1.0.0",
   "keywords": [
     "pebble-app"
