@@ -1,5 +1,7 @@
 # Text Watch for Pebble
 
+[![Build](https://github.com/mKenfenheuer/pebble-textwatch/actions/workflows/build.yml/badge.svg)](https://github.com/mKenfenheuer/pebble-textwatch/actions/workflows/build.yml)
+
 A Pebble watch face that tells the time in words, the way you say it:
 "Fünf vor halb zwei" instead of 13:25. It is the Pebble version of
 [Text Watch – Time in Words](https://play.google.com/store/apps/details?id=it.ksol.textwatch) for Wear OS.
@@ -43,6 +45,17 @@ Requires the Pebble SDK (`pebble` tool 5.x).
 pebble build
 pebble install --emulator gabbro      # or emery, basalt
 pebble install --phone <phone IP>     # real watch, Developer Connection enabled
+```
+
+## Continuous build
+
+`.github/workflows/build.yml` builds the `.pbw` with Pebble SDK 4.44 on every push
+to `main` and on every pull request, and stores it as a workflow artifact
+(`textwatch-<version>.pbw`). A tag such as `v1.0.0` also creates a GitHub release
+with the `.pbw` attached:
+
+```sh
+git tag v1.0.0 && git push origin v1.0.0
 ```
 
 ## Project structure
