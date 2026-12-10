@@ -4,19 +4,10 @@
 set -u
 P=$1; ROOT=$(cd "$(dirname "$0")/.." && pwd); OUT=$ROOT/store/screenshots
 mkdir -p "$OUT"; cd "$ROOT"
-cp src/c/main.c /tmp/main.c.orig
-trap 'cp /tmp/main.c.orig src/c/main.c' EXIT
 pebble kill >/dev/null 2>&1; sleep 2
-# language theme time
-CFG=("0 0 13:25:00" "1 1 11:47:00" "3 2 23:45:00" "4 3 13:35:00" "5 4 20:15:00")
-n=1
-for c in "${CFG[@]}"; do
-  set -- $c
-  sed -e "s/.lang = words_lang_from_locale(i18n_get_system_locale()),/.lang = $1,/" \
-      -e "s/.theme = 0,/.theme = $2,/" /tmp/main.c.orig > src/c/main.c
-  pebble build >/dev/null 2>&1 || { echo "build failed"; exit 1; }
-  timeout 200 pebble install --emulator "$P" >/dev/null 2>&1
-  timeout 20 pebble emu-set-time --emulator "$P" "$3" >/dev/null 2>&1; sleep 2
-  timeout 40 pebble screenshot --emulator "$P" --no-open "$OUT/${P}_$n.png" >/dev/null 2>&1 && echo "ok ${P}_$n"
-  n=$((n+1))
-done
+# time | settings
+"$ROOT/tools/shot.sh" "$P" 13:25:00 "$OUT/${P}_1.png" 's.lang = 0; s.theme = 0;'
+"$ROOT/tools/shot.sh" "$P" 11:47:00 "$OUT/${P}_2.png" 's.lang = 1; s.theme = 1;'
+"$ROOT/tools/shot.sh" "$P" 23:45:00 "$OUT/${P}_3.png" 's.lang = 3; s.theme = 2;'
+"$ROOT/tools/shot.sh" "$P" 13:35:00 "$OUT/${P}_4.png" 's.lang = 4; s.theme = 3;'
+"$ROOT/tools/shot.sh" "$P" 20:15:00 "$OUT/${P}_5.png" 's.lang = 5; s.theme = 4;'

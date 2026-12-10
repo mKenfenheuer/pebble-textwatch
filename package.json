@@ -2,7 +2,7 @@
   "name": "textwatch",
   "author": "Maximilian Kenfenheuer",
   "license": "MIT",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "pebble-app"
   ],
@@ -30,14 +30,69 @@
       "LANGUAGE",
       "THEME",
       "SHOW_DATE",
-      "SHOW_DOTS"
+      "SHOW_DOTS",
+      "CUSTOM_BG",
+      "CUSTOM_FG",
+      "CUSTOM_ACCENT",
+      "HIGH_CONTRAST",
+      "FONT",
+      "FONT_SIZE"
     ],
     "resources": {
       "media": [
         {
           "type": "font",
-          "name": "FONT_R_44",
-          "file": "fonts/NotoSerif-Regular.ttf",
+          "name": "FONT_COND_B_18",
+          "file": "fonts/NotoSans-CondensedBold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_B_20",
+          "file": "fonts/NotoSans-CondensedBold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_B_22",
+          "file": "fonts/NotoSans-CondensedBold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_B_24",
+          "file": "fonts/NotoSans-CondensedBold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_B_28",
+          "file": "fonts/NotoSans-CondensedBold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_B_32",
+          "file": "fonts/NotoSans-CondensedBold.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
             "emery",
@@ -46,7 +101,335 @@
         },
         {
           "type": "font",
-          "name": "FONT_B_44",
+          "name": "FONT_COND_B_38",
+          "file": "fonts/NotoSans-CondensedBold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_B_44",
+          "file": "fonts/NotoSans-CondensedBold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_14",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_18",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_20",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_22",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_24",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_28",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_32",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_38",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_COND_R_44",
+          "file": "fonts/NotoSans-Condensed.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_B_18",
+          "file": "fonts/NotoSans-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_B_20",
+          "file": "fonts/NotoSans-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_B_22",
+          "file": "fonts/NotoSans-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_B_24",
+          "file": "fonts/NotoSans-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_B_28",
+          "file": "fonts/NotoSans-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_B_32",
+          "file": "fonts/NotoSans-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_B_38",
+          "file": "fonts/NotoSans-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_B_44",
+          "file": "fonts/NotoSans-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_14",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_18",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_20",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_22",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_24",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_28",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_32",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_38",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SANS_R_44",
+          "file": "fonts/NotoSans-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_B_18",
+          "file": "fonts/NotoSerif-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_B_20",
+          "file": "fonts/NotoSerif-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_B_22",
+          "file": "fonts/NotoSerif-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_B_24",
+          "file": "fonts/NotoSerif-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_B_28",
+          "file": "fonts/NotoSerif-Bold.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_B_32",
           "file": "fonts/NotoSerif-Bold.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
@@ -56,17 +439,7 @@
         },
         {
           "type": "font",
-          "name": "FONT_R_38",
-          "file": "fonts/NotoSerif-Regular.ttf",
-          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
-          "targetPlatforms": [
-            "emery",
-            "gabbro"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_B_38",
+          "name": "FONT_SERIF_B_38",
           "file": "fonts/NotoSerif-Bold.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
@@ -76,17 +449,7 @@
         },
         {
           "type": "font",
-          "name": "FONT_R_32",
-          "file": "fonts/NotoSerif-Regular.ttf",
-          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
-          "targetPlatforms": [
-            "emery",
-            "gabbro"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_B_32",
+          "name": "FONT_SERIF_B_44",
           "file": "fonts/NotoSerif-Bold.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
@@ -96,7 +459,25 @@
         },
         {
           "type": "font",
-          "name": "FONT_R_28",
+          "name": "FONT_SERIF_R_14",
+          "file": "fonts/NotoSerif-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_R_18",
+          "file": "fonts/NotoSerif-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "basalt"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_R_20",
           "file": "fonts/NotoSerif-Regular.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
@@ -107,18 +488,16 @@
         },
         {
           "type": "font",
-          "name": "FONT_B_28",
-          "file": "fonts/NotoSerif-Bold.ttf",
+          "name": "FONT_SERIF_R_22",
+          "file": "fonts/NotoSerif-Regular.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
-            "basalt",
-            "emery",
-            "gabbro"
+            "basalt"
           ]
         },
         {
           "type": "font",
-          "name": "FONT_R_24",
+          "name": "FONT_SERIF_R_24",
           "file": "fonts/NotoSerif-Regular.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
@@ -129,36 +508,7 @@
         },
         {
           "type": "font",
-          "name": "FONT_B_24",
-          "file": "fonts/NotoSerif-Bold.ttf",
-          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
-          "targetPlatforms": [
-            "basalt",
-            "emery",
-            "gabbro"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_R_22",
-          "file": "fonts/NotoSerif-Regular.ttf",
-          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
-          "targetPlatforms": [
-            "basalt"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_B_22",
-          "file": "fonts/NotoSerif-Bold.ttf",
-          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
-          "targetPlatforms": [
-            "basalt"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_R_20",
+          "name": "FONT_SERIF_R_28",
           "file": "fonts/NotoSerif-Regular.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
@@ -169,38 +519,32 @@
         },
         {
           "type": "font",
-          "name": "FONT_B_20",
-          "file": "fonts/NotoSerif-Bold.ttf",
-          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
-          "targetPlatforms": [
-            "basalt"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_R_18",
+          "name": "FONT_SERIF_R_32",
           "file": "fonts/NotoSerif-Regular.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
-            "basalt"
+            "emery",
+            "gabbro"
           ]
         },
         {
           "type": "font",
-          "name": "FONT_B_18",
-          "file": "fonts/NotoSerif-Bold.ttf",
-          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
-          "targetPlatforms": [
-            "basalt"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_R_14",
+          "name": "FONT_SERIF_R_38",
           "file": "fonts/NotoSerif-Regular.ttf",
           "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
           "targetPlatforms": [
-            "basalt"
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SERIF_R_44",
+          "file": "fonts/NotoSerif-Regular.ttf",
+          "characterRegex": "[ ',.0-9A-Za-z\\-áäçéñöûü]",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
           ]
         }
       ]

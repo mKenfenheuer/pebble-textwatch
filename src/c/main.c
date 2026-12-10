@@ -3,7 +3,21 @@
 
 // ------------------------------------------------------------------ Einstellungen
 #define SETTINGS_KEY 1
-#define SETTINGS_VERSION 1
+#define SETTINGS_VERSION 2
+
+#define THEME_CUSTOM 8        // eigene Farben aus der Einstellungsseite
+
+typedef enum { FONT_SERIF = 0, FONT_SANS, FONT_COND, FONT_FAMILIES } FontFamily;
+typedef enum { SIZE_LARGE = 0, SIZE_MEDIUM, SIZE_SMALL, SIZE_COUNT } FontSize;
+
+// Stand 1.0.0, nur zum Übernehmen gespeicherter Werte
+typedef struct {
+  uint8_t version;
+  uint8_t lang;
+  uint8_t theme;
+  bool show_date;
+  bool show_dots;
+} SettingsV1;
 
 typedef struct {
   uint8_t version;
@@ -11,6 +25,10 @@ typedef struct {
   uint8_t theme;
   bool show_date;
   bool show_dots;
+  uint8_t custom_bg, custom_fg, custom_accent;   // GColor8-argb
+  bool high_contrast;
+  uint8_t font;        // FontFamily
+  uint8_t font_size;   // FontSize: größte Stufe, mit der der Auto-Fit beginnt
 } Settings;
 
 static Settings s_settings;
@@ -35,36 +53,66 @@ static const Theme THEMES[] = {
 
 static GColor col(uint8_t argb) { return (GColor){ .argb = argb }; }
 
+// Wahrgenommene Helligkeit eines GColor8 (Kanäle 0..3), 0..24
+static int luminance(uint8_t argb) {
+  GColor c = col(argb);
+  return 2 * c.r + 5 * c.g + c.b;
+}
+
+// Aktive Farben: Theme, eigene Farben oder Maximalkontrast.
+// Maximalkontrast nimmt reines Schwarz und Weiß und behält nur die Grundhelligkeit
+// des gewählten Hintergrunds bei, damit helle Themes hell bleiben.
+static Theme active_theme(void) {
+  Theme t;
+  if (s_settings.theme == THEME_CUSTOM) {
+    t = (Theme){ s_settings.custom_bg, s_settings.custom_fg, s_settings.custom_accent };
+  } else {
+    t = THEMES[s_settings.theme % THEME_COUNT];
+  }
+  if (s_settings.high_contrast) {
+    bool light = luminance(t.bg) >= 12;
+    uint8_t bg = light ? GColorWhiteARGB8 : GColorBlackARGB8;
+    uint8_t fg = light ? GColorBlackARGB8 : GColorWhiteARGB8;
+    t = (Theme){ bg, fg, fg };
+  }
+  return t;
+}
+
 // ------------------------------------------------------------------ Fonts
 // Absteigende Größen; der Auto-Fit nimmt die größte, die passt.
+// Die Namen erzeugt tools/gen_resources.py in package.json.
 #define FONT_STEPS 5
+#define ID(fam, cut, size) RESOURCE_ID_FONT_##fam##_##cut##_##size
+
 #if defined(PBL_PLATFORM_BASALT)
 // Pebble Time / Time Steel: 144 x 168 px
-static const uint32_t FONT_R_IDS[FONT_STEPS] = {
-  RESOURCE_ID_FONT_R_28, RESOURCE_ID_FONT_R_24, RESOURCE_ID_FONT_R_22,
-  RESOURCE_ID_FONT_R_20, RESOURCE_ID_FONT_R_18
-};
-static const uint32_t FONT_B_IDS[FONT_STEPS] = {
-  RESOURCE_ID_FONT_B_28, RESOURCE_ID_FONT_B_24, RESOURCE_ID_FONT_B_22,
-  RESOURCE_ID_FONT_B_20, RESOURCE_ID_FONT_B_18
-};
-#define FONT_DATE_ID RESOURCE_ID_FONT_R_14
+#define SIZES(fam, cut) { ID(fam, cut, 28), ID(fam, cut, 24), ID(fam, cut, 22), \
+                          ID(fam, cut, 20), ID(fam, cut, 18) }
+#define DATE_SIZE 14
 #else
 // Pebble Round 2 (260 x 260 px) und Pebble Time 2 (200 x 228 px)
-static const uint32_t FONT_R_IDS[FONT_STEPS] = {
-  RESOURCE_ID_FONT_R_44, RESOURCE_ID_FONT_R_38, RESOURCE_ID_FONT_R_32,
-  RESOURCE_ID_FONT_R_28, RESOURCE_ID_FONT_R_24
-};
-static const uint32_t FONT_B_IDS[FONT_STEPS] = {
-  RESOURCE_ID_FONT_B_44, RESOURCE_ID_FONT_B_38, RESOURCE_ID_FONT_B_32,
-  RESOURCE_ID_FONT_B_28, RESOURCE_ID_FONT_B_24
-};
-#define FONT_DATE_ID RESOURCE_ID_FONT_R_20
+#define SIZES(fam, cut) { ID(fam, cut, 44), ID(fam, cut, 38), ID(fam, cut, 32), \
+                          ID(fam, cut, 28), ID(fam, cut, 24) }
+#define DATE_SIZE 20
 #endif
+#define DATE_ID_(fam, size) ID(fam, R, size)
+#define DATE_ID(fam, size) DATE_ID_(fam, size)
+
+static const uint32_t FONT_R_IDS[FONT_FAMILIES][FONT_STEPS] = {
+  SIZES(SERIF, R), SIZES(SANS, R), SIZES(COND, R)
+};
+static const uint32_t FONT_B_IDS[FONT_FAMILIES][FONT_STEPS] = {
+  SIZES(SERIF, B), SIZES(SANS, B), SIZES(COND, B)
+};
+static const uint32_t FONT_DATE_IDS[FONT_FAMILIES] = {
+  DATE_ID(SERIF, DATE_SIZE), DATE_ID(SANS, DATE_SIZE), DATE_ID(COND, DATE_SIZE)
+};
+
 static GFont s_font_r[FONT_STEPS];
 static GFont s_font_b[FONT_STEPS];
 static int16_t s_line_h[FONT_STEPS];
 static GFont s_font_date;
+static int s_loaded_family = -1;
 
 // ------------------------------------------------------------------ Zustand
 static Window *s_window;
@@ -107,7 +155,9 @@ static int16_t usable_width(GRect b, int16_t y0, int16_t y1, int16_t pad) {
 // ------------------------------------------------------------------ Zeichnen
 static void canvas_update(Layer *layer, GContext *ctx) {
   GRect b = layer_get_bounds(layer);
-  const Theme *th = &THEMES[s_settings.theme % THEME_COUNT];
+  const Theme theme = active_theme();
+  const Theme *th = &theme;
+  const bool all_bold = s_settings.high_contrast;
 
   graphics_context_set_fill_color(ctx, col(th->bg));
   graphics_fill_rect(ctx, b, 0, GCornerNone);
@@ -132,7 +182,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   // Größte Schrift suchen, bei der jede Zeile in ihre Sehne passt
   int step = FONT_STEPS - 1;
   int16_t block_top = 0;
-  for (int f = 0; f < FONT_STEPS; f++) {
+  for (int f = s_settings.font_size % SIZE_COUNT; f < FONT_STEPS; f++) {
     int16_t lh = s_line_h[f];
     int16_t total = lh * s_text.count;
     if (total > bottom - top) continue;
@@ -140,7 +190,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
     int16_t y = top + (bottom - top - total) / 2;
     bool fits = true;
     for (int i = 0; i < s_text.count && fits; i++) {
-      GFont font = s_text.lines[i].is_hour ? s_font_b[f] : s_font_r[f];
+      GFont font = (s_text.lines[i].is_hour || all_bold) ? s_font_b[f] : s_font_r[f];
       int16_t y0 = y + i * lh;
       if (text_width(s_text.lines[i].text, font) > usable_width(b, y0, y0 + lh, pad)) {
         fits = false;
@@ -159,7 +209,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   for (int i = 0; i < s_text.count; i++) {
     TextLine *ln = &s_text.lines[i];
     graphics_context_set_text_color(ctx, col(ln->is_hour ? th->accent : th->fg));
-    graphics_draw_text(ctx, ln->text, ln->is_hour ? s_font_b[step] : s_font_r[step],
+    graphics_draw_text(ctx, ln->text, (ln->is_hour || all_bold) ? s_font_b[step] : s_font_r[step],
                        GRect(0, block_top + i * lh - nudge, w, lh + nudge * 2),
                        GTextOverflowModeFill, GTextAlignmentCenter, NULL);
   }
@@ -193,6 +243,10 @@ static void tick_handler(struct tm *t, TimeUnits changed) {
 }
 
 // ------------------------------------------------------------------ Einstellungen laden/speichern
+// Für Emulator-Screenshots: tools/shot.sh setzt in test_settings.h das Makro
+// TEST_SETTINGS(s). Im Repository ist die Datei leer.
+#include "test_settings.h"
+
 static void settings_defaults(void) {
   s_settings = (Settings){
     .version = SETTINGS_VERSION,
@@ -200,21 +254,47 @@ static void settings_defaults(void) {
     .theme = 0,
     .show_date = true,
     .show_dots = true,
+    .custom_bg = GColorBlackARGB8,
+    .custom_fg = GColorWhiteARGB8,
+    .custom_accent = GColorChromeYellowARGB8,
+    .high_contrast = false,
+    .font = FONT_SERIF,
+    .font_size = SIZE_LARGE,
   };
 }
 
 static void settings_load(void) {
   settings_defaults();
-  if (persist_exists(SETTINGS_KEY)) {
-    Settings tmp;
-    persist_read_data(SETTINGS_KEY, &tmp, sizeof(tmp));
-    if (tmp.version == SETTINGS_VERSION) s_settings = tmp;
+#if defined(TEST_SETTINGS)
+  TEST_SETTINGS(s_settings);
+  return;
+#endif
+  if (!persist_exists(SETTINGS_KEY)) return;
+
+  Settings tmp;
+  memset(&tmp, 0, sizeof(tmp));
+  persist_read_data(SETTINGS_KEY, &tmp, sizeof(tmp));
+  if (tmp.version == SETTINGS_VERSION) {
+    s_settings = tmp;
+  } else if (tmp.version == 1) {
+    // 1.0.0: Sprache, Theme, Datum und Punkte übernehmen, Rest bleibt Standard
+    SettingsV1 *v1 = (SettingsV1 *)&tmp;
+    s_settings.lang = v1->lang;
+    s_settings.theme = v1->theme;
+    s_settings.show_date = v1->show_date;
+    s_settings.show_dots = v1->show_dots;
   }
+  s_settings.lang %= LANG_COUNT;
+  s_settings.font %= FONT_FAMILIES;
+  s_settings.font_size %= SIZE_COUNT;
+  if (s_settings.theme > THEME_CUSTOM) s_settings.theme = 0;
 }
 
 static void settings_save(void) {
   persist_write_data(SETTINGS_KEY, &s_settings, sizeof(s_settings));
 }
+
+static void fonts_load(void);
 
 // Clay sendet Selects als String, Toggles als Zahl
 static int tuple_int(Tuple *t) {
@@ -225,32 +305,47 @@ static int tuple_int(Tuple *t) {
 static void inbox_received(DictionaryIterator *iter, void *context) {
   Tuple *t;
   if ((t = dict_find(iter, MESSAGE_KEY_LANGUAGE)))  s_settings.lang = tuple_int(t) % LANG_COUNT;
-  if ((t = dict_find(iter, MESSAGE_KEY_THEME)))     s_settings.theme = tuple_int(t) % THEME_COUNT;
+  if ((t = dict_find(iter, MESSAGE_KEY_THEME)))     s_settings.theme = tuple_int(t) % (THEME_CUSTOM + 1);
   if ((t = dict_find(iter, MESSAGE_KEY_SHOW_DATE))) s_settings.show_date = tuple_int(t) != 0;
   if ((t = dict_find(iter, MESSAGE_KEY_SHOW_DOTS))) s_settings.show_dots = tuple_int(t) != 0;
+  // Clay liefert Farben als 0xRRGGBB
+  if ((t = dict_find(iter, MESSAGE_KEY_CUSTOM_BG)))     s_settings.custom_bg = GColorFromHEX(tuple_int(t)).argb;
+  if ((t = dict_find(iter, MESSAGE_KEY_CUSTOM_FG)))     s_settings.custom_fg = GColorFromHEX(tuple_int(t)).argb;
+  if ((t = dict_find(iter, MESSAGE_KEY_CUSTOM_ACCENT))) s_settings.custom_accent = GColorFromHEX(tuple_int(t)).argb;
+  if ((t = dict_find(iter, MESSAGE_KEY_HIGH_CONTRAST))) s_settings.high_contrast = tuple_int(t) != 0;
+  if ((t = dict_find(iter, MESSAGE_KEY_FONT)))          s_settings.font = tuple_int(t) % FONT_FAMILIES;
+  if ((t = dict_find(iter, MESSAGE_KEY_FONT_SIZE)))     s_settings.font_size = tuple_int(t) % SIZE_COUNT;
   settings_save();
+  fonts_load();   // lädt nur neu, wenn sich die Familie geändert hat
   update_time();
 }
 
 // ------------------------------------------------------------------ Lebenszyklus
-static void fonts_load(void) {
-  for (int f = 0; f < FONT_STEPS; f++) {
-    s_font_r[f] = fonts_load_custom_font(resource_get_handle(FONT_R_IDS[f]));
-    s_font_b[f] = fonts_load_custom_font(resource_get_handle(FONT_B_IDS[f]));
-    GSize sz = graphics_text_layout_get_content_size(
-        "Ég", s_font_r[f], GRect(0, 0, 1000, 200),
-        GTextOverflowModeFill, GTextAlignmentLeft);
-    s_line_h[f] = sz.h;
-  }
-  s_font_date = fonts_load_custom_font(resource_get_handle(FONT_DATE_ID));
-}
-
 static void fonts_unload(void) {
+  if (s_loaded_family < 0) return;
   for (int f = 0; f < FONT_STEPS; f++) {
     fonts_unload_custom_font(s_font_r[f]);
     fonts_unload_custom_font(s_font_b[f]);
   }
   fonts_unload_custom_font(s_font_date);
+  s_loaded_family = -1;
+}
+
+// Lädt nur die gewählte Familie, damit der Heap auf der Pebble Time reicht.
+static void fonts_load(void) {
+  int fam = s_settings.font % FONT_FAMILIES;
+  if (fam == s_loaded_family) return;
+  fonts_unload();
+  for (int f = 0; f < FONT_STEPS; f++) {
+    s_font_r[f] = fonts_load_custom_font(resource_get_handle(FONT_R_IDS[fam][f]));
+    s_font_b[f] = fonts_load_custom_font(resource_get_handle(FONT_B_IDS[fam][f]));
+    GSize sz = graphics_text_layout_get_content_size(
+        "Ég", s_font_r[f], GRect(0, 0, 1000, 200),
+        GTextOverflowModeFill, GTextAlignmentLeft);
+    s_line_h[f] = sz.h;
+  }
+  s_font_date = fonts_load_custom_font(resource_get_handle(FONT_DATE_IDS[fam]));
+  s_loaded_family = fam;
 }
 
 static void window_load(Window *window) {

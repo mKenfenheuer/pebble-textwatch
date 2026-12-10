@@ -16,12 +16,18 @@ A Pebble watch face that tells the time in words, the way you say it:
   and on round screens every line fits the width of the circle at its height.
 - Minute dots: up to four dots count the minutes between the five-minute steps.
 - The date in the language of the watch face.
-- Eight colour themes; the hour appears in bold in the accent colour.
+- Eight colour themes, or your own background, text and accent colours.
+  The hour appears in bold in the accent colour.
+- Maximum contrast: pure black and white with every line in bold, for easy
+  reading in sunlight or with poor eyesight. Light themes stay light.
+- Three fonts: Noto Serif, Noto Sans and Noto Sans Condensed.
+- Three text sizes. Large starts with the biggest font; long phrases still
+  shrink until they fit.
 - Date and minute dots can be turned off.
 
 ## Supported watches
 
-| Platform | Watch | Display | Font sizes |
+| Platform | Watch | Display | Font sizes (Large to smallest) |
 |---|---|---|---|
 | gabbro | Pebble Round 2 | 260 × 260, round | 44–24 px |
 | emery | Pebble Time 2 | 200 × 228 | 44–24 px |
@@ -65,9 +71,21 @@ git tag v1.0.0 && git push origin v1.0.0
 | `src/c/words.c` | Language tables: one phrase template per five-minute step, hour words, weekday and month names |
 | `src/c/main.c` | Layout, font auto-fit, themes, settings, AppMessage |
 | `src/pkjs/` | Settings page on the phone ([@rebble/clay](https://www.npmjs.com/package/@rebble/clay)) |
-| `resources/fonts/` | Noto Serif; `package.json` assigns the font sizes to each platform via `targetPlatforms` |
+| `resources/fonts/` | Noto Serif, Noto Sans and Noto Sans Condensed |
+| `tools/gen_resources.py` | Writes the font resources into `package.json`, with the sizes per platform (`targetPlatforms`) |
 | `store/` | Appstore screenshots, banners and listing text |
-| `tools/` | Scripts that regenerate the screenshots and banners |
+| `tools/` | Scripts for screenshots, banners and font resources |
+| `tools/test/` | UI tests for the settings page and the path from settings page to watch |
+
+## Adding a font
+
+1. Copy the regular and bold TTF files into `resources/fonts/`.
+2. Add the family to `FAMILIES` in `tools/gen_resources.py` and run it.
+3. Add the family to `FontFamily` and to the three ID tables in `src/c/main.c`.
+4. Add the option to `src/pkjs/config.js`.
+
+Keep an eye on the resource size: each family adds about 55 KB on the Pebble Round 2
+and the Pebble Time 2, and about 35 KB on the Pebble Time.
 
 ## Adding a language
 
@@ -79,6 +97,42 @@ git tag v1.0.0 && git push origin v1.0.0
 4. Add the language to `src/pkjs/config.js`.
 5. Add any new accented characters to `characterRegex` in `package.json`.
    The fonts only contain the glyphs listed there.
+
+## Testing
+
+Watch face, settings page and the way between them are tested in the emulator
+and with Playwright.
+
+**Watch face with fixed settings** `tools/shot.sh` writes the settings into
+`src/c/test_settings.h`, builds, installs in the emulator and takes a screenshot.
+The file is empty in the repository and the script restores it afterwards.
+
+```sh
+tools/shot.sh gabbro 13:25:00 /tmp/contrast.png 's.lang = 0; s.high_contrast = true; s.font = 2;'
+```
+
+**Settings page** `tools/test/test_clay.py` runs the page in Chromium. It checks that
+the colour pickers appear only for the Custom theme, that maximum contrast hides the
+theme controls, and which values the page sends on Save.
+
+```sh
+pebble build
+node tools/test/clay_url.js build/pebble-js-app.js gabbro > /tmp/clay_url.txt
+python3 tools/test/test_clay.py /tmp/clay_url.txt /tmp
+```
+
+**Settings page to watch** `pebble emu-app-config` opens the settings page through
+the emulator's phone part. `tools/test/grab_url.sh` takes the place of the browser,
+`tools/test/e2e_config.py` fills in the page, and the emulator passes the values to
+the watch, as a phone would.
+
+```sh
+pebble install --emulator gabbro
+BROWSER=tools/test/grab_url.sh pebble emu-app-config --emulator gabbro &
+sleep 10
+python3 tools/test/e2e_config.py "$(sed 's#^file://##' /tmp/emu_config_url.txt)" /tmp/page.png
+pebble screenshot --emulator gabbro
+```
 
 ## Store assets
 
@@ -98,6 +152,6 @@ repository. Store installs show the listing screenshots instead.
 
 The code of this watch face is licensed under the MIT License, see [`LICENSE`](LICENSE).
 
-Noto Serif is licensed under the SIL Open Font License 1.1, see
+Noto Serif, Noto Sans and Noto Sans Condensed are licensed under the SIL Open Font License 1.1, see
 [`resources/fonts/OFL.txt`](resources/fonts/OFL.txt). The OFL applies to the font
 files only, not to the rest of the repository.
